@@ -9,16 +9,16 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
-import { Pencil, Trash2 } from "lucide-react"
+import { Ban, Pencil } from "lucide-react"
 import type { Plan } from "@/hooks/use-plans"
 
 interface PlansTableProps {
   plans: Plan[]
   onEdit: (plan: Plan) => void
-  onDelete: (plan: Plan) => void
+  onDeactivate: (plan: Plan) => void
 }
 
-export function PlansTable({ plans, onEdit, onDelete }: PlansTableProps) {
+export function PlansTable({ plans, onEdit, onDeactivate }: PlansTableProps) {
   const formatLimit = (limit: number | null) => (limit === null ? "Unlimited" : limit.toString())
 
   return (
@@ -51,7 +51,7 @@ export function PlansTable({ plans, onEdit, onDelete }: PlansTableProps) {
               <span
                 className={`rounded-full px-2 py-1 text-xs font-medium ${plan.is_active ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}`}
               >
-                {plan.is_active ? "Active" : "Inactive"}
+                {plan.is_active ? "Active" : "Deactivated"}
               </span>
             </TableCell>
             <TableCell className="text-right">
@@ -59,8 +59,15 @@ export function PlansTable({ plans, onEdit, onDelete }: PlansTableProps) {
                 <Button variant="ghost" size="icon" onClick={() => onEdit(plan)}>
                   <Pencil className="h-4 w-4" />
                 </Button>
-                <Button variant="ghost" size="icon" onClick={() => onDelete(plan)}>
-                  <Trash2 className="h-4 w-4" />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Deactivate plan"
+                  title="Deactivate"
+                  disabled={!plan.is_active}
+                  onClick={() => onDeactivate(plan)}
+                >
+                  <Ban className="h-4 w-4" />
                 </Button>
               </div>
             </TableCell>

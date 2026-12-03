@@ -69,13 +69,13 @@ public class UsageRecordController {
             boolean hasNext) {
     }
 
-    public record UsageRecordResponse(Long id, Long customer_id, String customer_name, String type, BigDecimal quantity,
-            BigDecimal cost, String recorded_at) {
+    public record UsageRecordResponse(Long id, Long customer_id, String customer_name, String customer_status,
+            String type, BigDecimal quantity, BigDecimal cost, String recorded_at) {
         public static UsageRecordResponse from(UsageRecord record) {
             return new UsageRecordResponse(record.getId(), record.getCustomer().getId(),
                     record.getCustomer().getFirstName() + " " + record.getCustomer().getLastName(),
-                    record.getType().name(), record.getQuantity(), record.getCost(),
-                    record.getRecordedAt() != null ? record.getRecordedAt().toString() : null);
+                    record.getCustomer().getStatus().name(), record.getType().name(), record.getQuantity(),
+                    record.getCost(), record.getRecordedAt() != null ? record.getRecordedAt().toString() : null);
         }
     }
 }

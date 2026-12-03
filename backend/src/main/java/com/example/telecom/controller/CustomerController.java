@@ -93,16 +93,20 @@ public class CustomerController {
         });
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteCustomer(@PathVariable Long id) {
-        LOG.info("Deleting customer: id={}", id);
-        if (!repository.existsById(id)) {
-            LOG.warn("Customer not found for deletion: id={}", id);
+    // Customers are never hard-deleted: their tickets, usage records and devices
+    // must stay linked.
+    @PostMapping("/{id}/deactivate")
+    public ResponseEntity<CustomerResponse> deactivateCustomer(@PathVariable Long id) {
+        LOG.info("Deactivating customer: id={}", id);
+        return repository.findById(id).map(customer -> {
+            customer.setStatus(Customer.Status.DEACTIVATED);
+            Customer saved = repository.save(customer);
+            LOG.info("Customer deactivated: id={}", saved.getId());
+            return ResponseEntity.ok(CustomerResponse.from(saved));
+        }).orElseGet(() -> {
+            LOG.warn("Customer not found for deactivation: id={}", id);
             return ResponseEntity.notFound().build();
-        }
-        repository.deleteById(id);
-        LOG.info("Customer deleted: id={}", id);
-        return ResponseEntity.noContent().build();
+        });
     }
 
     public record CustomerRequest(String firstName, String lastName, String email, String phone, Long planId,

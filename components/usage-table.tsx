@@ -9,6 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import type { UsageRecord } from "@/hooks/use-usage"
+import { CustomerName } from "@/components/customer-name"
 
 interface UsageTableProps {
   records: UsageRecord[]
@@ -43,7 +44,9 @@ export function UsageTable({ records }: UsageTableProps) {
         {records.map((record) => (
           <TableRow key={record.id}>
             <TableCell className="font-medium">{record.id}</TableCell>
-            <TableCell>{record.customer_name}</TableCell>
+            <TableCell>
+              <CustomerName name={record.customer_name} status={record.customer_status} />
+            </TableCell>
             <TableCell>
               <span
                 className={`rounded-full px-2 py-1 text-xs font-medium ${typeColors[record.type]}`}

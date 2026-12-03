@@ -1,11 +1,13 @@
 "use client"
 
 import { useState, useEffect, useCallback, useRef } from "react"
+import type { CustomerStatus } from "@/hooks/use-customers"
 
 export interface UsageRecord {
   id: number
   customer_id: number
   customer_name: string
+  customer_status: CustomerStatus
   type: "CALL" | "DATA" | "SMS"
   quantity: number
   cost: number

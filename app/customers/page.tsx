@@ -37,14 +37,14 @@ import {
 import { usePlans } from "@/hooks/use-plans"
 
 export default function CustomersPage() {
-  const { customers, loading, error, createCustomer, updateCustomer, deleteCustomer } =
+  const { customers, loading, error, createCustomer, updateCustomer, deactivateCustomer } =
     useCustomers()
   const { plans } = usePlans()
 
   const [formOpen, setFormOpen] = useState(false)
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null)
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
-  const [customerToDelete, setCustomerToDelete] = useState<Customer | null>(null)
+  const [deactivateDialogOpen, setDeactivateDialogOpen] = useState(false)
+  const [customerToDeactivate, setCustomerToDeactivate] = useState<Customer | null>(null)
 
   const handleAdd = () => {
     setEditingCustomer(null)
@@ -56,16 +56,16 @@ export default function CustomersPage() {
     setFormOpen(true)
   }
 
-  const handleDeleteClick = (customer: Customer) => {
-    setCustomerToDelete(customer)
-    setDeleteDialogOpen(true)
+  const handleDeactivateClick = (customer: Customer) => {
+    setCustomerToDeactivate(customer)
+    setDeactivateDialogOpen(true)
   }
 
-  const handleDeleteConfirm = async () => {
-    if (customerToDelete) {
-      await deleteCustomer(customerToDelete.id)
-      setDeleteDialogOpen(false)
-      setCustomerToDelete(null)
+  const handleDeactivateConfirm = async () => {
+    if (customerToDeactivate) {
+      await deactivateCustomer(customerToDeactivate.id)
+      setDeactivateDialogOpen(false)
+      setCustomerToDeactivate(null)
     }
   }
 
@@ -120,7 +120,7 @@ export default function CustomersPage() {
                   <CustomersTable
                     customers={customers}
                     onEdit={handleEdit}
-                    onDelete={handleDeleteClick}
+                    onDeactivate={handleDeactivateClick}
                   />
                 </div>
               )}
@@ -136,18 +136,19 @@ export default function CustomersPage() {
           onSubmit={handleFormSubmit}
         />
 
-        <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialog open={deactivateDialogOpen} onOpenChange={setDeactivateDialogOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete Customer</AlertDialogTitle>
+              <AlertDialogTitle>Deactivate Customer</AlertDialogTitle>
               <AlertDialogDescription>
-                Are you sure you want to delete {customerToDelete?.first_name}{" "}
-                {customerToDelete?.last_name}? This action cannot be undone.
+                Deactivate {customerToDeactivate?.first_name} {customerToDeactivate?.last_name}?
+                Their tickets, usage records and devices are kept and will show them as deactivated.
+                You can reactivate them later by editing their status.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleDeleteConfirm}>Delete</AlertDialogAction>
+              <AlertDialogAction onClick={handleDeactivateConfirm}>Deactivate</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>

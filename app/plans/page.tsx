@@ -31,12 +31,12 @@ import { PlanFormDialog } from "@/components/plan-form-dialog"
 import { usePlans, type Plan, type PlanCreate, type PlanUpdate } from "@/hooks/use-plans"
 
 export default function PlansPage() {
-  const { plans, loading, error, createPlan, updatePlan, deletePlan } = usePlans()
+  const { plans, loading, error, createPlan, updatePlan, deactivatePlan } = usePlans()
 
   const [formOpen, setFormOpen] = useState(false)
   const [editingPlan, setEditingPlan] = useState<Plan | null>(null)
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
-  const [planToDelete, setPlanToDelete] = useState<Plan | null>(null)
+  const [deactivateDialogOpen, setDeactivateDialogOpen] = useState(false)
+  const [planToDeactivate, setPlanToDeactivate] = useState<Plan | null>(null)
 
   const handleAdd = () => {
     setEditingPlan(null)
@@ -48,16 +48,16 @@ export default function PlansPage() {
     setFormOpen(true)
   }
 
-  const handleDeleteClick = (plan: Plan) => {
-    setPlanToDelete(plan)
-    setDeleteDialogOpen(true)
+  const handleDeactivateClick = (plan: Plan) => {
+    setPlanToDeactivate(plan)
+    setDeactivateDialogOpen(true)
   }
 
-  const handleDeleteConfirm = async () => {
-    if (planToDelete) {
-      await deletePlan(planToDelete.id)
-      setDeleteDialogOpen(false)
-      setPlanToDelete(null)
+  const handleDeactivateConfirm = async () => {
+    if (planToDeactivate) {
+      await deactivatePlan(planToDeactivate.id)
+      setDeactivateDialogOpen(false)
+      setPlanToDeactivate(null)
     }
   }
 
@@ -109,7 +109,11 @@ export default function PlansPage() {
                 <div className="py-8 text-center text-red-500">{error}</div>
               ) : (
                 <div className="h-full overflow-auto">
-                  <PlansTable plans={plans} onEdit={handleEdit} onDelete={handleDeleteClick} />
+                  <PlansTable
+                    plans={plans}
+                    onEdit={handleEdit}
+                    onDeactivate={handleDeactivateClick}
+                  />
                 </div>
               )}
             </CardContent>
@@ -123,18 +127,18 @@ export default function PlansPage() {
           onSubmit={handleFormSubmit}
         />
 
-        <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialog open={deactivateDialogOpen} onOpenChange={setDeactivateDialogOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete Plan</AlertDialogTitle>
+              <AlertDialogTitle>Deactivate Plan</AlertDialogTitle>
               <AlertDialogDescription>
-                Are you sure you want to delete &quot;{planToDelete?.name}&quot;? This action cannot
-                be undone.
+                Deactivate &quot;{planToDeactivate?.name}&quot;? It will no longer be offered to new
+                customers. Customers already on it keep it, and existing metrics are unchanged.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleDeleteConfirm}>Delete</AlertDialogAction>
+              <AlertDialogAction onClick={handleDeactivateConfirm}>Deactivate</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>

@@ -68,12 +68,14 @@ export function usePlans() {
     return updated
   }, [])
 
-  const deletePlan = useCallback(async (id: number) => {
-    const res = await fetch(`/api/plans/${id}`, {
-      method: "DELETE",
+  const deactivatePlan = useCallback(async (id: number) => {
+    const res = await fetch(`/api/plans/${id}/deactivate`, {
+      method: "POST",
     })
-    if (!res.ok) throw new Error("Failed to delete plan")
-    setPlans((prev) => prev.filter((p) => p.id !== id))
+    if (!res.ok) throw new Error("Failed to deactivate plan")
+    const updated = await res.json()
+    setPlans((prev) => prev.map((p) => (p.id === id ? updated : p)))
+    return updated
   }, [])
 
   useEffect(() => {
@@ -87,6 +89,6 @@ export function usePlans() {
     fetchPlans,
     createPlan,
     updatePlan,
-    deletePlan,
+    deactivatePlan,
   }
 }

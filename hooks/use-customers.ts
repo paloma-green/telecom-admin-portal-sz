@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react"
 
+export type CustomerStatus = "ACTIVE" | "SUSPENDED" | "CANCELLED" | "DEACTIVATED"
+
 export interface Customer {
   id: number
   first_name: string
@@ -10,7 +12,7 @@ export interface Customer {
   phone: string
   plan_id: number | null
   plan_name: string | null
-  status: "ACTIVE" | "SUSPENDED" | "CANCELLED"
+  status: CustomerStatus
   balance: number
   activated_at: string | null
   created_at: string | null
@@ -73,12 +75,14 @@ export function useCustomers() {
     return updated
   }, [])
 
-  const deleteCustomer = useCallback(async (id: number) => {
-    const res = await fetch(`/api/customers/${id}`, {
-      method: "DELETE",
+  const deactivateCustomer = useCallback(async (id: number) => {
+    const res = await fetch(`/api/customers/${id}/deactivate`, {
+      method: "POST",
     })
-    if (!res.ok) throw new Error("Failed to delete customer")
-    setCustomers((prev) => prev.filter((c) => c.id !== id))
+    if (!res.ok) throw new Error("Failed to deactivate customer")
+    const updated = await res.json()
+    setCustomers((prev) => prev.map((c) => (c.id === id ? updated : c)))
+    return updated
   }, [])
 
   useEffect(() => {
@@ -92,6 +96,6 @@ export function useCustomers() {
     fetchCustomers,
     createCustomer,
     updateCustomer,
-    deleteCustomer,
+    deactivateCustomer,
   }
 }

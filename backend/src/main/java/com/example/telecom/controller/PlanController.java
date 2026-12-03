@@ -82,16 +82,20 @@ public class PlanController {
         });
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletePlan(@PathVariable Long id) {
-        LOG.info("Deleting plan: id={}", id);
-        if (!repository.existsById(id)) {
-            LOG.warn("Plan not found for deletion: id={}", id);
+    // Plans are never hard-deleted: existing customers keep their plan and metrics
+    // keep their history.
+    @PostMapping("/{id}/deactivate")
+    public ResponseEntity<PlanResponse> deactivatePlan(@PathVariable Long id) {
+        LOG.info("Deactivating plan: id={}", id);
+        return repository.findById(id).map(plan -> {
+            plan.setIsActive(false);
+            Plan saved = repository.save(plan);
+            LOG.info("Plan deactivated: id={}", saved.getId());
+            return ResponseEntity.ok(PlanResponse.from(saved));
+        }).orElseGet(() -> {
+            LOG.warn("Plan not found for deactivation: id={}", id);
             return ResponseEntity.notFound().build();
-        }
-        repository.deleteById(id);
-        LOG.info("Plan deleted: id={}", id);
-        return ResponseEntity.noContent().build();
+        });
     }
 
     public record PlanRequest(String name, BigDecimal monthlyPrice, Integer dataLimitGb, Integer minutesLimit,

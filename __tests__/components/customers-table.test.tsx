@@ -34,7 +34,7 @@ const customers: Customer[] = [
 
 describe("CustomersTable", () => {
   it("renders the expected column headers", () => {
-    render(<CustomersTable customers={customers} onEdit={vi.fn()} onDelete={vi.fn()} />)
+    render(<CustomersTable customers={customers} onEdit={vi.fn()} onDeactivate={vi.fn()} />)
 
     const headers = screen.getAllByRole("columnheader").map((cell) => cell.textContent)
     expect(headers).toEqual([
@@ -50,43 +50,51 @@ describe("CustomersTable", () => {
   })
 
   it("joins first and last name into a single cell", () => {
-    render(<CustomersTable customers={customers} onEdit={vi.fn()} onDelete={vi.fn()} />)
+    render(<CustomersTable customers={customers} onEdit={vi.fn()} onDeactivate={vi.fn()} />)
 
     expect(screen.getByText("Ada Lovelace")).toBeInTheDocument()
     expect(screen.getByText("Grace Hopper")).toBeInTheDocument()
   })
 
   it("formats the balance to two decimal places", () => {
-    render(<CustomersTable customers={customers} onEdit={vi.fn()} onDelete={vi.fn()} />)
+    render(<CustomersTable customers={customers} onEdit={vi.fn()} onDeactivate={vi.fn()} />)
 
     expect(screen.getByText("$12.30")).toBeInTheDocument()
     expect(screen.getByText("$0.00")).toBeInTheDocument()
   })
 
   it("falls back to a dash when the customer has no plan", () => {
-    render(<CustomersTable customers={customers} onEdit={vi.fn()} onDelete={vi.fn()} />)
+    render(<CustomersTable customers={customers} onEdit={vi.fn()} onDeactivate={vi.fn()} />)
 
     expect(screen.getByText("Standard")).toBeInTheDocument()
     expect(screen.getByText("-")).toBeInTheDocument()
   })
 
   it("renders the raw status value as a badge", () => {
-    render(<CustomersTable customers={customers} onEdit={vi.fn()} onDelete={vi.fn()} />)
+    render(<CustomersTable customers={customers} onEdit={vi.fn()} onDeactivate={vi.fn()} />)
 
     expect(screen.getByText("ACTIVE")).toBeInTheDocument()
     expect(screen.getByText("SUSPENDED")).toBeInTheDocument()
   })
 
-  it("calls onEdit and onDelete with the row's customer", () => {
+  it("calls onEdit and onDeactivate with the row's customer", () => {
     const onEdit = vi.fn()
-    const onDelete = vi.fn()
-    render(<CustomersTable customers={customers} onEdit={onEdit} onDelete={onDelete} />)
+    const onDeactivate = vi.fn()
+    render(<CustomersTable customers={customers} onEdit={onEdit} onDeactivate={onDeactivate} />)
 
     const buttons = screen.getAllByRole("button")
     buttons[0].click()
     buttons[1].click()
 
     expect(onEdit).toHaveBeenCalledWith(customers[0])
-    expect(onDelete).toHaveBeenCalledWith(customers[0])
+    expect(onDeactivate).toHaveBeenCalledWith(customers[0])
+  })
+
+  it("disables deactivation for customers who are already deactivated", () => {
+    const deactivated: Customer = { ...customers[0], id: 3, status: "DEACTIVATED" }
+    render(<CustomersTable customers={[deactivated]} onEdit={vi.fn()} onDeactivate={vi.fn()} />)
+
+    expect(screen.getByText("DEACTIVATED")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Deactivate customer" })).toBeDisabled()
   })
 })

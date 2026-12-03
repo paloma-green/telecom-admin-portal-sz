@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react"
 import { createLogger } from "@/lib/logger"
+import type { CustomerStatus } from "@/hooks/use-customers"
 
 const log = createLogger("useTickets")
 
@@ -9,6 +10,7 @@ export interface Ticket {
   id: number
   customer_id: number
   customer_name: string
+  customer_status: CustomerStatus
   subject: string
   description: string | null
   priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT"

@@ -102,19 +102,30 @@ class PlanControllerTest {
     }
 
     @Test
-    void deletePlanReturnsNoContentWhenPresent() throws Exception {
-        when(repository.existsById(4L)).thenReturn(true);
+    void deactivatePlanClearsTheActiveFlagAndKeepsTheRecord() throws Exception {
+        Plan existing = plan(4L, "Family Share", "119.99");
+        when(repository.findById(4L)).thenReturn(Optional.of(existing));
+        when(repository.save(any(Plan.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        mockMvc.perform(delete("/api/plans/4")).andExpect(status().isNoContent());
+        mockMvc.perform(post("/api/plans/4/deactivate")).andExpect(status().isOk()).andExpect(jsonPath("$.id").value(4))
+                .andExpect(jsonPath("$.is_active").value(false)).andExpect(jsonPath("$.monthly_price").value(119.99));
 
-        verify(repository).deleteById(4L);
+        verify(repository).save(existing);
+        verify(repository, never()).deleteById(anyLong());
     }
 
     @Test
-    void deletePlanReturnsNotFoundWhenMissing() throws Exception {
-        when(repository.existsById(404L)).thenReturn(false);
+    void deactivatePlanReturnsNotFoundWhenMissing() throws Exception {
+        when(repository.findById(404L)).thenReturn(Optional.empty());
 
-        mockMvc.perform(delete("/api/plans/404")).andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/plans/404/deactivate")).andExpect(status().isNotFound());
+
+        verify(repository, never()).save(any(Plan.class));
+    }
+
+    @Test
+    void hardDeletingAPlanIsNotAllowed() throws Exception {
+        mockMvc.perform(delete("/api/plans/4")).andExpect(status().isMethodNotAllowed());
 
         verify(repository, never()).deleteById(anyLong());
     }

@@ -9,9 +9,11 @@ import {
 } from "@/components/ui/breadcrumb"
 import { Separator } from "@/components/ui/separator"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { HealthStatus } from "@/components/health-status"
+import { ChartLegendList } from "@/components/chart-legend-list"
 import { useDashboardStats } from "@/hooks/use-dashboard-stats"
+import { formatCount, formatCurrency } from "@/lib/format"
 import { Users, DollarSign, Ticket, Smartphone } from "lucide-react"
 import {
   ChartContainer,
@@ -19,30 +21,27 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
-import { Bar, BarChart, Pie, PieChart, XAxis, YAxis, CartesianGrid } from "recharts"
+import { Bar, BarChart, Pie, PieChart, XAxis, YAxis, CartesianGrid, LabelList } from "recharts"
 
-const customersByPlanConfig: ChartConfig = {
-  value: { label: "Customers" },
+const planColors: ChartConfig = {
   Basic: { label: "Basic", color: "var(--chart-1)" },
   Standard: { label: "Standard", color: "var(--chart-2)" },
   Premium: { label: "Premium", color: "var(--chart-3)" },
   Unlimited: { label: "Unlimited", color: "var(--chart-4)" },
-  Family: { label: "Family", color: "var(--chart-5)" },
+  "Family Share": { label: "Family Share", color: "var(--chart-5)" },
   "Business Starter": { label: "Business Starter", color: "var(--chart-6)" },
   "Business Pro": { label: "Business Pro", color: "var(--chart-7)" },
   Student: { label: "Student", color: "var(--chart-8)" },
 }
 
+const customersByPlanConfig: ChartConfig = {
+  value: { label: "Customers" },
+  ...planColors,
+}
+
 const revenueByPlanConfig: ChartConfig = {
   revenue: { label: "Revenue" },
-  Basic: { label: "Basic", color: "var(--chart-1)" },
-  Standard: { label: "Standard", color: "var(--chart-2)" },
-  Premium: { label: "Premium", color: "var(--chart-3)" },
-  Unlimited: { label: "Unlimited", color: "var(--chart-4)" },
-  Family: { label: "Family", color: "var(--chart-5)" },
-  "Business Starter": { label: "Business Starter", color: "var(--chart-6)" },
-  "Business Pro": { label: "Business Pro", color: "var(--chart-7)" },
-  Student: { label: "Student", color: "var(--chart-8)" },
+  ...planColors,
 }
 
 const devicesByStatusConfig: ChartConfig = {
@@ -59,6 +58,15 @@ const ticketsByStatusConfig: ChartConfig = {
   IN_PROGRESS: { label: "In Progress", color: "var(--chart-1)" },
   RESOLVED: { label: "Resolved", color: "var(--chart-3)" },
   CLOSED: { label: "Closed", color: "var(--chart-4)" },
+}
+
+/** Attaches the configured label and colour so the chart and its legend use the same values. */
+function withColors<T extends { name: string }>(data: T[], config: ChartConfig, fallback: string) {
+  return data.map((item) => ({
+    ...item,
+    label: String(config[item.name]?.label ?? item.name),
+    fill: config[item.name]?.color ?? fallback,
+  }))
 }
 
 export default function DashboardPage() {
@@ -98,6 +106,17 @@ export default function DashboardPage() {
     )
   }
 
+  const planSlices = withColors(customersByPlan, customersByPlanConfig, "var(--chart-1)").sort(
+    (a, b) => b.value - a.value
+  )
+  const planTotal = planSlices.reduce((sum, item) => sum + item.value, 0)
+  const ticketSlices = withColors(ticketsByStatus, ticketsByStatusConfig, "var(--chart-4)").sort(
+    (a, b) => b.value - a.value
+  )
+  const ticketTotal = ticketSlices.reduce((sum, item) => sum + item.value, 0)
+  const revenueBars = withColors(revenueByPlan, revenueByPlanConfig, "var(--chart-1)")
+  const deviceBars = withColors(devicesByStatus, devicesByStatusConfig, "var(--chart-4)")
+
   return (
     <SidebarProvider>
       <AppSidebar />
@@ -128,7 +147,7 @@ export default function DashboardPage() {
                 <Users className="text-muted-foreground h-4 w-4" />
               </CardHeader>
               <CardContent>
-                <div className="text-headline-2">{stats?.active_customers || 0}</div>
+                <div className="text-headline-2">{formatCount(stats?.active_customers)}</div>
                 <p className="text-caption text-muted-foreground">Total active subscribers</p>
               </CardContent>
             </Card>
@@ -138,9 +157,7 @@ export default function DashboardPage() {
                 <DollarSign className="text-muted-foreground h-4 w-4" />
               </CardHeader>
               <CardContent>
-                <div className="text-headline-2">
-                  ${stats?.monthly_revenue?.toFixed(2) || "0.00"}
-                </div>
+                <div className="text-headline-2">{formatCurrency(stats?.monthly_revenue)}</div>
                 <p className="text-caption text-muted-foreground">From active subscriptions</p>
               </CardContent>
             </Card>
@@ -150,7 +167,7 @@ export default function DashboardPage() {
                 <Ticket className="text-muted-foreground h-4 w-4" />
               </CardHeader>
               <CardContent>
-                <div className="text-headline-2">{stats?.open_tickets || 0}</div>
+                <div className="text-headline-2">{formatCount(stats?.open_tickets)}</div>
                 <p className="text-caption text-muted-foreground">Requiring attention</p>
               </CardContent>
             </Card>
@@ -160,7 +177,7 @@ export default function DashboardPage() {
                 <Smartphone className="text-muted-foreground h-4 w-4" />
               </CardHeader>
               <CardContent>
-                <div className="text-headline-2">{stats?.devices_in_use || 0}</div>
+                <div className="text-headline-2">{formatCount(stats?.devices_in_use)}</div>
                 <p className="text-caption text-muted-foreground">Assigned to customers</p>
               </CardContent>
             </Card>
@@ -171,55 +188,74 @@ export default function DashboardPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-headline-3">Customers by Plan</CardTitle>
+                <CardDescription>Active customers ({formatCount(planTotal)})</CardDescription>
               </CardHeader>
-              <CardContent>
-                <ChartContainer config={customersByPlanConfig} className="mx-auto h-[250px] w-full">
+              <CardContent className="flex flex-col items-center gap-6 sm:flex-row">
+                <ChartContainer
+                  config={customersByPlanConfig}
+                  className="h-[220px] w-[220px] shrink-0"
+                >
                   <PieChart accessibilityLayer>
                     <ChartTooltip
                       cursor={false}
                       content={<ChartTooltipContent hideLabel nameKey="name" />}
                     />
                     <Pie
-                      data={customersByPlan.map((item) => ({
-                        ...item,
-                        fill:
-                          customersByPlanConfig[item.name as keyof typeof customersByPlanConfig]
-                            ?.color || "var(--chart-1)",
-                      }))}
+                      data={planSlices}
                       dataKey="value"
                       nameKey="name"
-                      innerRadius={60}
+                      innerRadius={55}
                       outerRadius={100}
                     />
                   </PieChart>
                 </ChartContainer>
+                <ChartLegendList
+                  aria-label="Customers by plan"
+                  className="w-full sm:flex-1"
+                  items={planSlices.map((s) => ({
+                    key: s.name,
+                    label: s.label,
+                    value: s.value,
+                    color: s.fill,
+                  }))}
+                />
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader>
                 <CardTitle className="text-headline-3">Revenue by Plan</CardTitle>
+                <CardDescription>Per month, from active customers</CardDescription>
               </CardHeader>
               <CardContent>
-                <ChartContainer config={revenueByPlanConfig} className="h-[250px] w-full">
-                  <BarChart
-                    accessibilityLayer
-                    data={revenueByPlan.map((item) => ({
-                      ...item,
-                      fill:
-                        revenueByPlanConfig[item.name as keyof typeof revenueByPlanConfig]?.color ||
-                        "var(--chart-1)",
-                    }))}
-                  >
+                <ChartContainer config={revenueByPlanConfig} className="h-[300px] w-full">
+                  <BarChart accessibilityLayer data={revenueBars} margin={{ top: 24 }}>
                     <CartesianGrid vertical={false} />
-                    <XAxis dataKey="name" tickLine={false} axisLine={false} tickMargin={10} />
+                    <XAxis
+                      dataKey="name"
+                      tickLine={false}
+                      axisLine={false}
+                      interval={0}
+                      angle={-35}
+                      textAnchor="end"
+                      height={70}
+                      tickMargin={4}
+                    />
                     <YAxis
                       tickLine={false}
                       axisLine={false}
-                      tickFormatter={(value) => `$${value}`}
+                      tickFormatter={(value: number) => formatCurrency(value, { whole: true })}
                     />
                     <ChartTooltip content={<ChartTooltipContent nameKey="name" />} />
-                    <Bar dataKey="revenue" radius={4} />
+                    <Bar dataKey="revenue" radius={4}>
+                      <LabelList
+                        dataKey="revenue"
+                        position="top"
+                        className="fill-foreground"
+                        fontSize={11}
+                        formatter={(value: number) => formatCurrency(value, { whole: true })}
+                      />
+                    </Bar>
                   </BarChart>
                 </ChartContainer>
               </CardContent>
@@ -236,13 +272,9 @@ export default function DashboardPage() {
                 <ChartContainer config={devicesByStatusConfig} className="h-[250px] w-full">
                   <BarChart
                     accessibilityLayer
-                    data={devicesByStatus.map((item) => ({
-                      ...item,
-                      fill:
-                        devicesByStatusConfig[item.name as keyof typeof devicesByStatusConfig]
-                          ?.color || "var(--chart-4)",
-                    }))}
+                    data={deviceBars}
                     layout="vertical"
+                    margin={{ right: 48 }}
                   >
                     <CartesianGrid horizontal={false} />
                     <XAxis type="number" tickLine={false} axisLine={false} />
@@ -255,7 +287,15 @@ export default function DashboardPage() {
                       width={85}
                     />
                     <ChartTooltip content={<ChartTooltipContent nameKey="name" />} />
-                    <Bar dataKey="value" radius={4} />
+                    <Bar dataKey="value" radius={4}>
+                      <LabelList
+                        dataKey="value"
+                        position="right"
+                        className="fill-foreground"
+                        fontSize={12}
+                        formatter={(value: number) => formatCount(value)}
+                      />
+                    </Bar>
                   </BarChart>
                 </ChartContainer>
               </CardContent>
@@ -264,28 +304,37 @@ export default function DashboardPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-headline-3">Ticket Status</CardTitle>
+                <CardDescription>All tickets ({formatCount(ticketTotal)})</CardDescription>
               </CardHeader>
-              <CardContent>
-                <ChartContainer config={ticketsByStatusConfig} className="mx-auto h-[250px] w-full">
+              <CardContent className="flex flex-col items-center gap-6 sm:flex-row">
+                <ChartContainer
+                  config={ticketsByStatusConfig}
+                  className="h-[220px] w-[220px] shrink-0"
+                >
                   <PieChart accessibilityLayer>
                     <ChartTooltip
                       cursor={false}
                       content={<ChartTooltipContent hideLabel nameKey="name" />}
                     />
                     <Pie
-                      data={ticketsByStatus.map((item) => ({
-                        ...item,
-                        fill:
-                          ticketsByStatusConfig[item.name as keyof typeof ticketsByStatusConfig]
-                            ?.color || "var(--chart-4)",
-                      }))}
+                      data={ticketSlices}
                       dataKey="value"
                       nameKey="name"
-                      innerRadius={60}
+                      innerRadius={55}
                       outerRadius={100}
                     />
                   </PieChart>
                 </ChartContainer>
+                <ChartLegendList
+                  aria-label="Tickets by status"
+                  className="w-full sm:flex-1"
+                  items={ticketSlices.map((s) => ({
+                    key: s.name,
+                    label: s.label,
+                    value: s.value,
+                    color: s.fill,
+                  }))}
+                />
               </CardContent>
             </Card>
           </div>

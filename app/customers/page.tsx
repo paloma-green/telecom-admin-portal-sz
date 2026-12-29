@@ -116,13 +116,13 @@ export default function CustomersPage() {
               ) : error ? (
                 <div className="py-8 text-center text-red-500">{error}</div>
               ) : (
-                <div className="h-full overflow-auto">
-                  <CustomersTable
-                    customers={customers}
-                    onEdit={handleEdit}
-                    onDeactivate={handleDeactivateClick}
-                  />
-                </div>
+                <CustomersTable
+                  customers={customers}
+                  plans={plans}
+                  onEdit={handleEdit}
+                  onDeactivate={handleDeactivateClick}
+                  syncUrl
+                />
               )}
             </CardContent>
           </Card>

@@ -1,79 +1,120 @@
 "use client"
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+import { useMemo } from "react"
 import { Button } from "@/components/ui/button"
 import { Ban, Pencil } from "lucide-react"
+import { DataTable, type ColumnDef } from "@/components/data-table"
 import type { Plan } from "@/hooks/use-plans"
 
 interface PlansTableProps {
   plans: Plan[]
   onEdit: (plan: Plan) => void
   onDeactivate: (plan: Plan) => void
+  syncUrl?: boolean
 }
 
-export function PlansTable({ plans, onEdit, onDeactivate }: PlansTableProps) {
-  const formatLimit = (limit: number | null) => (limit === null ? "Unlimited" : limit.toString())
+const formatLimit = (limit: number | null) => (limit === null ? "Unlimited" : limit.toString())
+// "Unlimited" is the largest allowance, so it sorts after every number.
+const limitValue = (limit: number | null) => (limit === null ? Infinity : limit)
+
+export function PlansTable({ plans, onEdit, onDeactivate, syncUrl = false }: PlansTableProps) {
+  const columns = useMemo<ColumnDef<Plan>[]>(
+    () => [
+      {
+        id: "id",
+        header: "ID",
+        sort: "number",
+        sortValue: (p) => p.id,
+        headClassName: "w-[60px]",
+        cellClassName: "font-medium",
+        cell: (p) => p.id,
+      },
+      { id: "name", header: "Name", sort: "text", sortValue: (p) => p.name, cell: (p) => p.name },
+      {
+        id: "price",
+        header: "Price/mo",
+        align: "right",
+        sort: "number",
+        sortValue: (p) => p.monthly_price,
+        cell: (p) => `$${p.monthly_price.toFixed(2)}`,
+      },
+      {
+        id: "data",
+        header: "Data",
+        align: "right",
+        sort: "number",
+        sortValue: (p) => limitValue(p.data_limit_gb),
+        cell: (p) => `${formatLimit(p.data_limit_gb)}${p.data_limit_gb ? " GB" : ""}`,
+      },
+      {
+        id: "minutes",
+        header: "Minutes",
+        align: "right",
+        sort: "number",
+        sortValue: (p) => limitValue(p.minutes_limit),
+        cell: (p) => formatLimit(p.minutes_limit),
+      },
+      {
+        id: "sms",
+        header: "SMS",
+        align: "right",
+        sort: "number",
+        sortValue: (p) => limitValue(p.sms_limit),
+        cell: (p) => formatLimit(p.sms_limit),
+      },
+      {
+        id: "status",
+        header: "Status",
+        sort: (a, b) => Number(b.is_active) - Number(a.is_active),
+        cell: (p) => (
+          <span
+            className={`rounded-full px-2 py-1 text-xs font-medium ${p.is_active ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}`}
+          >
+            {p.is_active ? "Active" : "Deactivated"}
+          </span>
+        ),
+      },
+      {
+        id: "actions",
+        header: "Actions",
+        align: "right",
+        headClassName: "w-[100px]",
+        cell: (p) => (
+          <div className="flex justify-end gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Edit plan"
+              title="Edit"
+              onClick={() => onEdit(p)}
+            >
+              <Pencil className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Deactivate plan"
+              title="Deactivate"
+              disabled={!p.is_active}
+              onClick={() => onDeactivate(p)}
+            >
+              <Ban className="h-4 w-4" />
+            </Button>
+          </div>
+        ),
+      },
+    ],
+    [onEdit, onDeactivate]
+  )
 
   return (
-    <Table>
-      <TableHeader className="bg-background sticky top-0 z-10">
-        <TableRow>
-          <TableHead className="w-[60px]">ID</TableHead>
-          <TableHead>Name</TableHead>
-          <TableHead className="text-right">Price/mo</TableHead>
-          <TableHead className="text-right">Data</TableHead>
-          <TableHead className="text-right">Minutes</TableHead>
-          <TableHead className="text-right">SMS</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead className="w-[100px] text-right">Actions</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {plans.map((plan) => (
-          <TableRow key={plan.id}>
-            <TableCell className="font-medium">{plan.id}</TableCell>
-            <TableCell>{plan.name}</TableCell>
-            <TableCell className="text-right">${plan.monthly_price.toFixed(2)}</TableCell>
-            <TableCell className="text-right">
-              {formatLimit(plan.data_limit_gb)}
-              {plan.data_limit_gb ? " GB" : ""}
-            </TableCell>
-            <TableCell className="text-right">{formatLimit(plan.minutes_limit)}</TableCell>
-            <TableCell className="text-right">{formatLimit(plan.sms_limit)}</TableCell>
-            <TableCell>
-              <span
-                className={`rounded-full px-2 py-1 text-xs font-medium ${plan.is_active ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}`}
-              >
-                {plan.is_active ? "Active" : "Deactivated"}
-              </span>
-            </TableCell>
-            <TableCell className="text-right">
-              <div className="flex justify-end gap-1">
-                <Button variant="ghost" size="icon" onClick={() => onEdit(plan)}>
-                  <Pencil className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Deactivate plan"
-                  title="Deactivate"
-                  disabled={!plan.is_active}
-                  onClick={() => onDeactivate(plan)}
-                >
-                  <Ban className="h-4 w-4" />
-                </Button>
-              </div>
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <DataTable
+      className="h-full"
+      rows={plans}
+      columns={columns}
+      getRowId={(p) => p.id}
+      itemLabel="plans"
+      syncUrl={syncUrl}
+    />
   )
 }

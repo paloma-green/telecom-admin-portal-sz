@@ -70,9 +70,9 @@ export default function DevicesPage() {
   }
 
   return (
-    <SidebarProvider>
+    <SidebarProvider className="h-svh">
       <AppSidebar />
-      <SidebarInset>
+      <SidebarInset className="overflow-hidden">
         <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
           <div className="flex flex-1 items-center gap-2 px-4">
             <SidebarTrigger className="-ml-1" />
@@ -93,22 +93,27 @@ export default function DevicesPage() {
             </div>
           </div>
         </header>
-        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+        <div className="flex flex-1 flex-col gap-4 overflow-hidden p-4 pt-0">
+          <Card className="flex flex-1 flex-col overflow-hidden">
+            <CardHeader className="flex shrink-0 flex-row items-center justify-between space-y-0 pb-4">
               <CardTitle className="text-headline-2">Device Inventory</CardTitle>
               <Button onClick={handleAdd}>
                 <Plus className="mr-2 h-4 w-4" />
                 Add Device
               </Button>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex-1 overflow-hidden">
               {loading ? (
                 <div className="text-muted-foreground py-8 text-center">Loading...</div>
               ) : error ? (
                 <div className="py-8 text-center text-red-500">{error}</div>
               ) : (
-                <DevicesTable devices={devices} onEdit={handleEdit} onDelete={handleDeleteClick} />
+                <DevicesTable
+                  devices={devices}
+                  onEdit={handleEdit}
+                  onDelete={handleDeleteClick}
+                  syncUrl
+                />
               )}
             </CardContent>
           </Card>

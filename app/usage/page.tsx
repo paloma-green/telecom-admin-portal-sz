@@ -43,7 +43,9 @@ export default function UsagePage() {
   })
 
   const clearFilters = () => setFilters({})
-  const hasActiveFilters = filters.type || filters.customerId || filters.dateFrom || filters.dateTo
+  const hasActiveFilters = Boolean(
+    filters.type || filters.customerId || filters.dateFrom || filters.dateTo
+  )
 
   return (
     <SidebarProvider className="h-svh">
@@ -158,20 +160,27 @@ export default function UsagePage() {
               ) : error ? (
                 <div className="py-8 text-center text-red-500">{error}</div>
               ) : (
-                <div ref={scrollRef} className="h-full overflow-auto">
-                  <UsageTable records={records} />
-                  {loadingMore && (
-                    <div className="text-muted-foreground flex items-center justify-center py-4">
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Loading more...
-                    </div>
-                  )}
-                  {!hasNext && records.length > 0 && (
-                    <div className="text-muted-foreground py-4 text-center text-sm">
-                      End of results
-                    </div>
-                  )}
-                </div>
+                <UsageTable
+                  records={records}
+                  scrollRef={scrollRef}
+                  filtersActive={hasActiveFilters}
+                  onClearFilters={clearFilters}
+                  footer={
+                    <>
+                      {loadingMore && (
+                        <div className="text-muted-foreground flex items-center justify-center py-4">
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Loading more...
+                        </div>
+                      )}
+                      {!hasNext && records.length > 0 && (
+                        <div className="text-muted-foreground py-4 text-center text-sm">
+                          End of results
+                        </div>
+                      )}
+                    </>
+                  }
+                />
               )}
             </CardContent>
           </Card>

@@ -82,9 +82,8 @@ describe("CustomersTable", () => {
     const onDeactivate = vi.fn()
     render(<CustomersTable customers={customers} onEdit={onEdit} onDeactivate={onDeactivate} />)
 
-    const buttons = screen.getAllByRole("button")
-    buttons[0].click()
-    buttons[1].click()
+    screen.getAllByRole("button", { name: "Edit customer" })[0].click()
+    screen.getAllByRole("button", { name: "Deactivate customer" })[0].click()
 
     expect(onEdit).toHaveBeenCalledWith(customers[0])
     expect(onDeactivate).toHaveBeenCalledWith(customers[0])

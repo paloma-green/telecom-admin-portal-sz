@@ -1,18 +1,16 @@
 "use client"
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+import type { ReactNode, Ref } from "react"
+import { DataTable, type ColumnDef } from "@/components/data-table"
 import type { UsageRecord } from "@/hooks/use-usage"
 import { CustomerName } from "@/components/customer-name"
 
 interface UsageTableProps {
   records: UsageRecord[]
+  scrollRef?: Ref<HTMLDivElement>
+  footer?: ReactNode
+  filtersActive?: boolean
+  onClearFilters?: () => void
 }
 
 const typeColors: Record<string, string> = {
@@ -27,43 +25,64 @@ const typeUnits: Record<string, string> = {
   SMS: "",
 }
 
-export function UsageTable({ records }: UsageTableProps) {
+// Columns are not sortable: rows arrive 50 at a time and /api/usage has no sort parameter,
+// so sorting here would only reorder the pages already loaded.
+const columns: ColumnDef<UsageRecord>[] = [
+  {
+    id: "id",
+    header: "ID",
+    headClassName: "w-[60px]",
+    cellClassName: "font-medium",
+    cell: (r) => r.id,
+  },
+  {
+    id: "customer",
+    header: "Customer",
+    cell: (r) => <CustomerName name={r.customer_name} status={r.customer_status} />,
+  },
+  {
+    id: "type",
+    header: "Type",
+    cell: (r) => (
+      <span className={`rounded-full px-2 py-1 text-xs font-medium ${typeColors[r.type]}`}>
+        {r.type}
+      </span>
+    ),
+  },
+  {
+    id: "quantity",
+    header: "Quantity",
+    align: "right",
+    cell: (r) => `${r.quantity} ${typeUnits[r.type]}`,
+  },
+  { id: "cost", header: "Cost", align: "right", cell: (r) => `$${r.cost.toFixed(2)}` },
+  {
+    id: "date",
+    header: "Date",
+    cellClassName: "text-muted-foreground",
+    cell: (r) => (r.recorded_at ? new Date(r.recorded_at).toLocaleDateString() : "-"),
+  },
+]
+
+export function UsageTable({
+  records,
+  scrollRef,
+  footer,
+  filtersActive = false,
+  onClearFilters,
+}: UsageTableProps) {
   return (
-    <Table>
-      <TableHeader className="bg-background sticky top-0 z-10">
-        <TableRow>
-          <TableHead className="w-[60px]">ID</TableHead>
-          <TableHead>Customer</TableHead>
-          <TableHead>Type</TableHead>
-          <TableHead className="text-right">Quantity</TableHead>
-          <TableHead className="text-right">Cost</TableHead>
-          <TableHead>Date</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {records.map((record) => (
-          <TableRow key={record.id}>
-            <TableCell className="font-medium">{record.id}</TableCell>
-            <TableCell>
-              <CustomerName name={record.customer_name} status={record.customer_status} />
-            </TableCell>
-            <TableCell>
-              <span
-                className={`rounded-full px-2 py-1 text-xs font-medium ${typeColors[record.type]}`}
-              >
-                {record.type}
-              </span>
-            </TableCell>
-            <TableCell className="text-right">
-              {record.quantity} {typeUnits[record.type]}
-            </TableCell>
-            <TableCell className="text-right">${record.cost.toFixed(2)}</TableCell>
-            <TableCell className="text-muted-foreground">
-              {record.recorded_at ? new Date(record.recorded_at).toLocaleDateString() : "-"}
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <DataTable
+      className="h-full"
+      rows={records}
+      columns={columns}
+      getRowId={(r) => r.id}
+      itemLabel="usage records"
+      scrollRef={scrollRef}
+      footer={footer}
+      externalFilters={
+        onClearFilters ? { active: filtersActive, onClear: onClearFilters } : undefined
+      }
+    />
   )
 }

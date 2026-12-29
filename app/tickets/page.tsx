@@ -75,7 +75,7 @@ export default function TicketsPage() {
   const [ticketToDelete, setTicketToDelete] = useState<Ticket | null>(null)
 
   const clearFilters = () => setFilters({})
-  const hasActiveFilters = filters.priority || filters.status || filters.customerId
+  const hasActiveFilters = Boolean(filters.priority || filters.status || filters.customerId)
 
   const handleAdd = () => {
     setEditingTicket(null)
@@ -229,24 +229,29 @@ export default function TicketsPage() {
               ) : error ? (
                 <div className="py-8 text-center text-red-500">{error}</div>
               ) : (
-                <div ref={scrollRef} className="h-full overflow-auto">
-                  <TicketsTable
-                    tickets={tickets}
-                    onEdit={handleEdit}
-                    onDelete={handleDeleteClick}
-                  />
-                  {loadingMore && (
-                    <div className="text-muted-foreground flex items-center justify-center py-4">
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Loading more...
-                    </div>
-                  )}
-                  {!hasNext && tickets.length > 0 && (
-                    <div className="text-muted-foreground py-4 text-center text-sm">
-                      End of results
-                    </div>
-                  )}
-                </div>
+                <TicketsTable
+                  tickets={tickets}
+                  onEdit={handleEdit}
+                  onDelete={handleDeleteClick}
+                  scrollRef={scrollRef}
+                  filtersActive={hasActiveFilters}
+                  onClearFilters={clearFilters}
+                  footer={
+                    <>
+                      {loadingMore && (
+                        <div className="text-muted-foreground flex items-center justify-center py-4">
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Loading more...
+                        </div>
+                      )}
+                      {!hasNext && tickets.length > 0 && (
+                        <div className="text-muted-foreground py-4 text-center text-sm">
+                          End of results
+                        </div>
+                      )}
+                    </>
+                  }
+                />
               )}
             </CardContent>
           </Card>

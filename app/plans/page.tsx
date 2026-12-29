@@ -108,13 +108,12 @@ export default function PlansPage() {
               ) : error ? (
                 <div className="py-8 text-center text-red-500">{error}</div>
               ) : (
-                <div className="h-full overflow-auto">
-                  <PlansTable
-                    plans={plans}
-                    onEdit={handleEdit}
-                    onDeactivate={handleDeactivateClick}
-                  />
-                </div>
+                <PlansTable
+                  plans={plans}
+                  onEdit={handleEdit}
+                  onDeactivate={handleDeactivateClick}
+                  syncUrl
+                />
               )}
             </CardContent>
           </Card>

@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Pencil, Trash2 } from "lucide-react"
 import type { Device } from "@/hooks/use-devices"
+import { CustomerName } from "@/components/customer-name"
 
 interface DevicesTableProps {
   devices: Device[]
@@ -46,7 +47,9 @@ export function DevicesTable({ devices, onEdit, onDelete }: DevicesTableProps) {
             <TableCell className="font-mono text-sm">{device.imei}</TableCell>
             <TableCell>{device.model}</TableCell>
             <TableCell className="font-mono text-sm">{device.sim_number}</TableCell>
-            <TableCell>{device.customer_name || "-"}</TableCell>
+            <TableCell>
+              <CustomerName name={device.customer_name} status={device.customer_status} />
+            </TableCell>
             <TableCell>
               <span
                 className={`rounded-full px-2 py-1 text-xs font-medium ${statusColors[device.status]}`}

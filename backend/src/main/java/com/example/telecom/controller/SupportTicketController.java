@@ -126,12 +126,13 @@ public class SupportTicketController {
             boolean hasNext) {
     }
 
-    public record TicketResponse(Long id, Long customer_id, String customer_name, String subject, String description,
-            String priority, String status, String created_at, String resolved_at) {
+    public record TicketResponse(Long id, Long customer_id, String customer_name, String customer_status,
+            String subject, String description, String priority, String status, String created_at, String resolved_at) {
         public static TicketResponse from(SupportTicket ticket) {
             return new TicketResponse(ticket.getId(), ticket.getCustomer().getId(),
-                    ticket.getCustomer().getFirstName() + " " + ticket.getCustomer().getLastName(), ticket.getSubject(),
-                    ticket.getDescription(), ticket.getPriority().name(), ticket.getStatus().name(),
+                    ticket.getCustomer().getFirstName() + " " + ticket.getCustomer().getLastName(),
+                    ticket.getCustomer().getStatus().name(), ticket.getSubject(), ticket.getDescription(),
+                    ticket.getPriority().name(), ticket.getStatus().name(),
                     ticket.getCreatedAt() != null ? ticket.getCreatedAt().toString() : null,
                     ticket.getResolvedAt() != null ? ticket.getResolvedAt().toString() : null);
         }

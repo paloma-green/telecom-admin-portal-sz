@@ -26,7 +26,7 @@ const plans: Plan[] = [
 
 describe("PlansTable", () => {
   it("renders the expected column headers", () => {
-    render(<PlansTable plans={plans} onEdit={vi.fn()} onDelete={vi.fn()} />)
+    render(<PlansTable plans={plans} onEdit={vi.fn()} onDeactivate={vi.fn()} />)
 
     const headers = screen.getAllByRole("columnheader").map((cell) => cell.textContent)
     expect(headers).toEqual([
@@ -42,44 +42,52 @@ describe("PlansTable", () => {
   })
 
   it("renders one row per plan", () => {
-    render(<PlansTable plans={plans} onEdit={vi.fn()} onDelete={vi.fn()} />)
+    render(<PlansTable plans={plans} onEdit={vi.fn()} onDeactivate={vi.fn()} />)
 
     expect(screen.getByText("Basic")).toBeInTheDocument()
     expect(screen.getByText("Premium Max")).toBeInTheDocument()
   })
 
   it("formats the monthly price to two decimal places", () => {
-    render(<PlansTable plans={plans} onEdit={vi.fn()} onDelete={vi.fn()} />)
+    render(<PlansTable plans={plans} onEdit={vi.fn()} onDeactivate={vi.fn()} />)
 
     expect(screen.getByText("$20.00")).toBeInTheDocument()
     expect(screen.getByText("$99.50")).toBeInTheDocument()
   })
 
   it("labels null limits as Unlimited and omits the GB suffix", () => {
-    render(<PlansTable plans={plans} onEdit={vi.fn()} onDelete={vi.fn()} />)
+    render(<PlansTable plans={plans} onEdit={vi.fn()} onDeactivate={vi.fn()} />)
 
     expect(screen.getByText("10 GB")).toBeInTheDocument()
     // Data, minutes, and SMS on the second plan are all null.
     expect(screen.getAllByText("Unlimited")).toHaveLength(3)
   })
 
-  it("shows an Active or Inactive badge per plan", () => {
-    render(<PlansTable plans={plans} onEdit={vi.fn()} onDelete={vi.fn()} />)
+  it("shows an Active or Deactivated badge per plan", () => {
+    render(<PlansTable plans={plans} onEdit={vi.fn()} onDeactivate={vi.fn()} />)
 
     expect(screen.getByText("Active")).toBeInTheDocument()
-    expect(screen.getByText("Inactive")).toBeInTheDocument()
+    expect(screen.getByText("Deactivated")).toBeInTheDocument()
   })
 
-  it("calls onEdit and onDelete with the row's plan", () => {
+  it("calls onEdit and onDeactivate with the row's plan", () => {
     const onEdit = vi.fn()
-    const onDelete = vi.fn()
-    render(<PlansTable plans={plans} onEdit={onEdit} onDelete={onDelete} />)
+    const onDeactivate = vi.fn()
+    render(<PlansTable plans={plans} onEdit={onEdit} onDeactivate={onDeactivate} />)
 
     const buttons = screen.getAllByRole("button")
     buttons[0].click()
     buttons[1].click()
 
     expect(onEdit).toHaveBeenCalledWith(plans[0])
-    expect(onDelete).toHaveBeenCalledWith(plans[0])
+    expect(onDeactivate).toHaveBeenCalledWith(plans[0])
+  })
+
+  it("disables deactivation for plans that are already deactivated", () => {
+    render(<PlansTable plans={plans} onEdit={vi.fn()} onDeactivate={vi.fn()} />)
+
+    const [active, deactivated] = screen.getAllByRole("button", { name: "Deactivate plan" })
+    expect(active).toBeEnabled()
+    expect(deactivated).toBeDisabled()
   })
 })

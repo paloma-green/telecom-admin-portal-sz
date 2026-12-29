@@ -109,13 +109,14 @@ public class DeviceController {
     }
 
     public record DeviceResponse(Long id, String imei, String model, String sim_number, Long customer_id,
-            String customer_name, String status, String assigned_at, String created_at) {
+            String customer_name, String customer_status, String status, String assigned_at, String created_at) {
         public static DeviceResponse from(Device device) {
             return new DeviceResponse(device.getId(), device.getImei(), device.getModel(), device.getSimNumber(),
                     device.getCustomer() != null ? device.getCustomer().getId() : null,
                     device.getCustomer() != null
                             ? device.getCustomer().getFirstName() + " " + device.getCustomer().getLastName()
                             : null,
+                    device.getCustomer() != null ? device.getCustomer().getStatus().name() : null,
                     device.getStatus().name(),
                     device.getAssignedAt() != null ? device.getAssignedAt().toString() : null,
                     device.getCreatedAt() != null ? device.getCreatedAt().toString() : null);

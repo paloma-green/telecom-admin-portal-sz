@@ -9,7 +9,7 @@ import java.time.Instant;
 public class Customer {
 
     public enum Status {
-        ACTIVE, SUSPENDED, CANCELLED
+        ACTIVE, SUSPENDED, CANCELLED, DEACTIVATED
     }
 
     @Id

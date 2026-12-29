@@ -9,22 +9,23 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
-import { Pencil, Trash2 } from "lucide-react"
+import { Ban, Pencil } from "lucide-react"
 import type { Customer } from "@/hooks/use-customers"
 
 interface CustomersTableProps {
   customers: Customer[]
   onEdit: (customer: Customer) => void
-  onDelete: (customer: Customer) => void
+  onDeactivate: (customer: Customer) => void
 }
 
 const statusColors: Record<string, string> = {
   ACTIVE: "bg-green-100 text-green-800",
   SUSPENDED: "bg-yellow-100 text-yellow-800",
   CANCELLED: "bg-red-100 text-red-800",
+  DEACTIVATED: "bg-gray-100 text-gray-800",
 }
 
-export function CustomersTable({ customers, onEdit, onDelete }: CustomersTableProps) {
+export function CustomersTable({ customers, onEdit, onDeactivate }: CustomersTableProps) {
   return (
     <Table>
       <TableHeader className="bg-background sticky top-0 z-10">
@@ -62,8 +63,15 @@ export function CustomersTable({ customers, onEdit, onDelete }: CustomersTablePr
                 <Button variant="ghost" size="icon" onClick={() => onEdit(customer)}>
                   <Pencil className="h-4 w-4" />
                 </Button>
-                <Button variant="ghost" size="icon" onClick={() => onDelete(customer)}>
-                  <Trash2 className="h-4 w-4" />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Deactivate customer"
+                  title="Deactivate"
+                  disabled={customer.status === "DEACTIVATED"}
+                  onClick={() => onDeactivate(customer)}
+                >
+                  <Ban className="h-4 w-4" />
                 </Button>
               </div>
             </TableCell>

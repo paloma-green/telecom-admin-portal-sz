@@ -8,8 +8,12 @@ A telecom user administration system built with Next.js and Spring Boot.
 ## Features
 
 - **Dashboard** - KPI cards and charts showing business metrics
-- **Customer Management** - CRUD operations for subscriber accounts
-- **Plan Management** - Service plan catalog (Basic, Standard, Premium, Unlimited, Family)
+- **Customer Management** - Create, edit and deactivate subscriber accounts. Customers are never
+  deleted; deactivated customers keep their tickets, usage records and devices, which show them as
+  deactivated.
+- **Plan Management** - Service plan catalog (Basic, Standard, Premium, Unlimited, Family). Plans are
+  deactivated rather than deleted: they stop being offered to new customers, and customers already
+  on them keep them.
 - **Device Inventory** - Track devices and SIM cards with assignment status
 - **Usage Records** - View call, data, and SMS usage history
 - **Support Tickets** - Customer service ticket management
@@ -122,15 +126,17 @@ pnpm lint
 
 ## API Endpoints
 
-| Endpoint           | Methods                | Description          |
-| ------------------ | ---------------------- | -------------------- |
-| `/api/health`      | GET                    | Health check         |
-| `/api/customers`   | GET, POST, PUT, DELETE | Customer CRUD        |
-| `/api/plans`       | GET, POST, PUT, DELETE | Plan CRUD            |
-| `/api/devices`     | GET, POST, PUT, DELETE | Device CRUD          |
-| `/api/usage`       | GET                    | Usage records        |
-| `/api/tickets`     | GET, POST, PUT, DELETE | Ticket CRUD          |
-| `/api/dashboard/*` | GET                    | Dashboard statistics |
+| Endpoint                         | Methods                | Description           |
+| -------------------------------- | ---------------------- | --------------------- |
+| `/api/health`                    | GET                    | Health check          |
+| `/api/customers`                 | GET, POST, PUT         | Customer CRUD         |
+| `/api/customers/{id}/deactivate` | POST                   | Deactivate a customer |
+| `/api/plans`                     | GET, POST, PUT         | Plan CRUD             |
+| `/api/plans/{id}/deactivate`     | POST                   | Deactivate a plan     |
+| `/api/devices`                   | GET, POST, PUT, DELETE | Device CRUD           |
+| `/api/usage`                     | GET                    | Usage records         |
+| `/api/tickets`                   | GET, POST, PUT, DELETE | Ticket CRUD           |
+| `/api/dashboard/*`               | GET                    | Dashboard statistics  |
 
 ## API Documentation
 

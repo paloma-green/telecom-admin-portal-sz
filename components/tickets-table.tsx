@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Pencil, Trash2 } from "lucide-react"
 import type { Ticket } from "@/hooks/use-tickets"
+import { CustomerName } from "@/components/customer-name"
 
 interface TicketsTableProps {
   tickets: Ticket[]
@@ -50,7 +51,9 @@ export function TicketsTable({ tickets, onEdit, onDelete }: TicketsTableProps) {
         {tickets.map((ticket) => (
           <TableRow key={ticket.id}>
             <TableCell className="font-medium">{ticket.id}</TableCell>
-            <TableCell>{ticket.customer_name}</TableCell>
+            <TableCell>
+              <CustomerName name={ticket.customer_name} status={ticket.customer_status} />
+            </TableCell>
             <TableCell className="max-w-[200px] truncate">{ticket.subject}</TableCell>
             <TableCell>
               <span

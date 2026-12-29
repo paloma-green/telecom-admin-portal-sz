@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
+import type { CustomerStatus } from "@/hooks/use-customers"
 
 export interface Device {
   id: number
@@ -9,6 +10,7 @@ export interface Device {
   sim_number: string
   customer_id: number | null
   customer_name: string | null
+  customer_status: CustomerStatus | null
   status: "AVAILABLE" | "ASSIGNED" | "LOST" | "DAMAGED"
   assigned_at: string | null
   created_at: string | null

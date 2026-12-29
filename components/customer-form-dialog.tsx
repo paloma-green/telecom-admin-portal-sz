@@ -19,7 +19,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import type { Customer, CustomerCreate, CustomerUpdate } from "@/hooks/use-customers"
+import type {
+  Customer,
+  CustomerCreate,
+  CustomerStatus,
+  CustomerUpdate,
+} from "@/hooks/use-customers"
 import type { Plan } from "@/hooks/use-plans"
 
 interface CustomerFormDialogProps {
@@ -124,7 +129,7 @@ function CustomerForm({
             </SelectTrigger>
             <SelectContent>
               {plans
-                .filter((p) => p.is_active)
+                .filter((p) => p.is_active || p.id === customer?.plan_id)
                 .map((plan) => (
                   <SelectItem key={plan.id} value={plan.id.toString()}>
                     {plan.name} - ${plan.monthly_price}/mo
@@ -136,10 +141,7 @@ function CustomerForm({
         {isEditing && (
           <div className="space-y-2">
             <Label htmlFor="status">Status</Label>
-            <Select
-              value={status}
-              onValueChange={(v) => setStatus(v as "ACTIVE" | "SUSPENDED" | "CANCELLED")}
-            >
+            <Select value={status} onValueChange={(v) => setStatus(v as CustomerStatus)}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -147,6 +149,7 @@ function CustomerForm({
                 <SelectItem value="ACTIVE">Active</SelectItem>
                 <SelectItem value="SUSPENDED">Suspended</SelectItem>
                 <SelectItem value="CANCELLED">Cancelled</SelectItem>
+                <SelectItem value="DEACTIVATED">Deactivated</SelectItem>
               </SelectContent>
             </Select>
           </div>

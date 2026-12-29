@@ -2,7 +2,7 @@ spring:
   application:
     name: telecom-demo-backend
   datasource:
-    url: jdbc:sqlite:app.db
+    url: jdbc:sqlite:app.db?foreign_keys=true
     driver-class-name: org.sqlite.JDBC
   jpa:
     database-platform: org.hibernate.community.dialect.SQLiteDialect

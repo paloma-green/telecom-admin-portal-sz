@@ -74,26 +74,28 @@ describe("usePlans", () => {
     expect(result.current.plans).toEqual([updated])
   })
 
-  it("removes the deleted plan from local state", async () => {
+  it("keeps a deactivated plan in local state with its active flag cleared", async () => {
     const { result } = renderHook(() => usePlans())
     await waitFor(() => expect(result.current.loading).toBe(false))
 
-    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(null))
+    const deactivated = { ...basic, is_active: false }
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(deactivated))
 
     await act(async () => {
-      await result.current.deletePlan(1)
+      await result.current.deactivatePlan(1)
     })
 
-    expect(result.current.plans).toEqual([])
+    expect(fetch).toHaveBeenLastCalledWith("/api/plans/1/deactivate", { method: "POST" })
+    expect(result.current.plans).toEqual([deactivated])
   })
 
-  it("throws and leaves state untouched when a delete fails", async () => {
+  it("throws and leaves state untouched when a deactivation fails", async () => {
     const { result } = renderHook(() => usePlans())
     await waitFor(() => expect(result.current.loading).toBe(false))
 
     vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(null, false))
 
-    await expect(result.current.deletePlan(1)).rejects.toThrow("Failed to delete plan")
+    await expect(result.current.deactivatePlan(1)).rejects.toThrow("Failed to deactivate plan")
     expect(result.current.plans).toEqual([basic])
   })
 })
